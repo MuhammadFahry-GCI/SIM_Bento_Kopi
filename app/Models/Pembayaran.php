@@ -12,7 +12,7 @@ class Pembayaran extends Model
     protected $table = 'pembayaran';
     protected $primaryKey = 'id_pembayaran';
     public $timestamps = false;
-    protected $fillable = ['id_pesanan','metode','jumlah_bayar','status_bayar','referensi_transaksi','waktu_bayar','id_penerima'];
+    protected $fillable = ['id_pesanan','metode','jumlah_bayar','status_bayar','referensi_transaksi','snap_token','waktu_bayar','id_penerima'];
 
     protected $casts = ['waktu_bayar' => 'datetime'];
 

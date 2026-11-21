@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\KategoriMenu;
 use App\Models\Meja;
 use App\Models\Pesanan;
+use App\Services\MidtransService;
 use App\Services\PesananService;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,7 @@ class PelangganController extends Controller
         if (PesananService::bookingMengunciPesanan($meja, false, auth()->user()?->peran === 'kasir')) {
             return back()->with('error', PesananService::pesanMejaTerkunci());
         }
-        $kategori = KategoriMenu::with(['menu' => fn ($q) => $q->where('tersedia', 1)->orderBy('nama_menu')])->get();
+        $kategori = KategoriMenu::with(['menu' => fn($q) => $q->where('tersedia', 1)->orderBy('nama_menu')])->get();
         return view('pelanggan.pesan', compact('meja', 'kategori'));
     }
 
@@ -46,7 +47,30 @@ class PelangganController extends Controller
         $pesanan = Pesanan::with(['meja', 'detail.menu', 'pembayaran', 'member'])
             ->where('nomor_pesanan', $nomor)->firstOrFail();
         abort_unless($pesanan->dapatDiaksesOleh(auth()->id()), 404);
-        return view('pelanggan.pembayaran', compact('pesanan'));
+
+        $snapToken = null;
+
+        // Jalur Midtrans hanya untuk metode cashless ('qris') yang masih menunggu bayar
+        if (
+            $pesanan->pembayaran->metode === 'qris'
+            && $pesanan->pembayaran->status_bayar === 'menunggu'
+            && $pesanan->status_pesanan === 'menunggu_bayar'
+            && !$pesanan->sesiMejaDitutup()
+        ) {
+            // Tanya status ke Midtrans dulu (berguna di localhost yang belum punya webhook)
+            $statusMidtrans = MidtransService::sinkron($pesanan);
+            $pesanan->refresh()->load(['meja', 'detail.menu', 'pembayaran', 'member']);
+
+            // Kalau masih menunggu, siapkan token Snap (dipakai ulang kalau sudah ada)
+            if ($pesanan->pembayaran->status_bayar === 'menunggu') {
+                $snapToken = $pesanan->pembayaran->snap_token;
+                if (!$snapToken && (!$pesanan->pembayaran->referensi_transaksi || $statusMidtrans === 'not_found')) {
+                    $snapToken = MidtransService::buatSnapToken($pesanan);
+                }
+            }
+        }
+
+        return view('pelanggan.pembayaran', compact('pesanan', 'snapToken'));
     }
 
     public function status(string $nomor)

@@ -26,7 +26,7 @@ class KasirController extends Controller
                 $query->whereIn('status_pesanan', ['antre', 'diproses', 'siap'])
                     ->orWhere(function ($query) {
                         $query->where('status_pesanan', 'disajikan')
-                            ->whereHas('reservasi', fn ($reservasi) => $reservasi->whereNotNull('waktu_diterima'));
+                            ->whereHas('reservasi', fn($reservasi) => $reservasi->whereNotNull('waktu_diterima'));
                     });
             })
             ->orderBy('waktu_pesan')
@@ -50,7 +50,7 @@ class KasirController extends Controller
             ->orderBy('waktu_mulai')
             ->get()
             ->groupBy('id_meja');
-        $mejaOutlet = Meja::with(['pesanan' => fn ($query) => $query
+        $mejaOutlet = Meja::with(['pesanan' => fn($query) => $query
             ->with(['member', 'reservasi', 'detail.menu'])
             ->whereIn('status_pesanan', ['menunggu_bayar', 'antre', 'diproses', 'siap', 'disajikan'])
             ->orderByDesc('waktu_pesan')])
@@ -85,7 +85,7 @@ class KasirController extends Controller
                 : ($item->booking_aktif ? 'dipesan' : 'tersedia');
             $item->dapat_dipilih = $item->status_operasional === 'tersedia';
         });
-        $kategori = KategoriMenu::with(['menu' => fn ($q) => $q->where('tersedia', 1)->orderBy('nama_menu')])->get();
+        $kategori = KategoriMenu::with(['menu' => fn($q) => $q->where('tersedia', 1)->orderBy('nama_menu')])->get();
         return view('kasir.baru', compact('meja', 'kategori'));
     }
 
@@ -102,6 +102,13 @@ class KasirController extends Controller
         ]);
 
         $pesanan = PesananService::buat(Meja::findOrFail($data['id_meja']), $data, $request->user()->id_pengguna);
+
+        // QRIS yang belum dibayar → langsung ke halaman pembayaran Midtrans
+        if ($data['metode'] === 'qris' && $data['status_bayar'] === 'menunggu') {
+            return redirect()->route('pelanggan.pembayaran', $pesanan->nomor_pesanan)
+                ->with('ok', 'Pesanan ' . $pesanan->nomor_pesanan . ' dibuat. Arahkan pelanggan untuk membayar lewat Midtrans.');
+        }
+
         $pesan = $data['status_bayar'] === 'berhasil'
             ? 'dibayar dan langsung diproses di dapur.'
             : 'disimpan sebagai belum dibayar; pesanan menunggu konfirmasi kasir.';
@@ -203,15 +210,15 @@ class KasirController extends Controller
                 ->where('id_meja', $meja->id_meja)
                 ->where('status_reservasi', 'dipesan')
                 ->whereNotNull('waktu_diterima')
-                ->whereHas('pesanan', fn ($query) => $query->where('siklus_meja', $siklusMejaDitutup))
+                ->whereHas('pesanan', fn($query) => $query->where('siklus_meja', $siklusMejaDitutup))
                 ->update(['waktu_selesai' => now()]);
             $pesananSesiDitutup = Pesanan::where('id_meja', $meja->id_meja)
                 ->where('siklus_meja', $siklusMejaDitutup)
                 ->with('pembayaran')
                 ->get();
             $pesananSesiDitutup
-                ->filter(fn (Pesanan $pesanan) => $pesanan->pembayaran?->status_bayar === 'menunggu')
-                ->each(fn (Pesanan $pesanan) => $pesanan->pembayaran->update(['status_bayar' => 'gagal']));
+                ->filter(fn(Pesanan $pesanan) => $pesanan->pembayaran?->status_bayar === 'menunggu')
+                ->each(fn(Pesanan $pesanan) => $pesanan->pembayaran->update(['status_bayar' => 'gagal']));
             $jumlahPesananDitutup = $pesananSesiDitutup->count();
             LogAktivitas::catat(
                 'kosongkan_meja',

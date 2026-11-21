@@ -15,7 +15,10 @@ use App\Http\Controllers\PelayanController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ReservasiController;
 use App\Http\Middleware\CekPeran;
+use App\Http\Controllers\MidtransController;
 use Illuminate\Support\Facades\Route;
+
+
 
 Route::get('/', [ReservasiController::class, 'index'])->name('reservasi.index');
 
@@ -24,6 +27,7 @@ Route::get('/meja/{nomor}', [PelangganController::class, 'form'])->name('pelangg
 Route::post('/meja/{nomor}', [PelangganController::class, 'kirim'])->name('pelanggan.kirim');
 Route::get('/pesanan/{nomor}/pembayaran', [PelangganController::class, 'pembayaran'])->name('pelanggan.pembayaran');
 Route::get('/pesanan/{nomor}/status', [PelangganController::class, 'status'])->name('pelanggan.status');
+Route::post('/midtrans/notifikasi', [MidtransController::class, 'notifikasi'])->name('midtrans.notifikasi');
 Route::get('/pesanan/{nomor}/keluhan', [KeluhanController::class, 'form'])->name('keluhan.form');
 Route::post('/pesanan/{nomor}/keluhan', [KeluhanController::class, 'store'])->middleware('throttle:5,1')->name('keluhan.store');
 Route::get('/keluhan/{kode}', [KeluhanController::class, 'track'])->where('kode', '[A-Z0-9]{12}')->name('keluhan.track');
@@ -113,4 +117,5 @@ Route::middleware('auth')->group(function () {
     Route::middleware(CekPeran::class . ':manajer')->group(function () {
         Route::get('/log-aktivitas', [LaporanController::class, 'log'])->name('log');
     });
+
 });
