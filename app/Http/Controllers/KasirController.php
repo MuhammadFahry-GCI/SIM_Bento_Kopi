@@ -31,7 +31,12 @@ class KasirController extends Controller
             })
             ->orderBy('waktu_pesan')
             ->get();
-        $riwayatSesi = Pesanan::with(['meja', 'pembayaran', 'detail.menu', 'member'])
+        $selesai = Pesanan::with(['meja', 'pembayaran', 'member', 'reservasi'])
+            ->dalamSesiMejaAktif()
+            ->whereIn('status_pesanan', ['disajikan', 'selesai'])
+            ->orderByDesc('waktu_disajikan')
+            ->get();
+        $riwayatSesi = Pesanan::with(['meja', 'pembayaran', 'reservasi', 'detail.menu', 'member'])
             ->sesiMejaDitutup()
             ->orderByDesc('waktu_pesan')
             ->paginate(10, ['*'], 'riwayat_page')
@@ -66,7 +71,7 @@ class KasirController extends Controller
                 ? 'terisi'
                 : ($meja->booking_aktif?->status_reservasi ?? 'tersedia');
         });
-        return view('kasir.index', compact('menunggu', 'aktif', 'riwayatSesi', 'aktivitas', 'pesananAktivitas', 'mejaOutlet'));
+        return view('kasir.index', compact('menunggu', 'aktif', 'selesai', 'riwayatSesi', 'aktivitas', 'pesananAktivitas', 'mejaOutlet'));
     }
 
     public function baru()

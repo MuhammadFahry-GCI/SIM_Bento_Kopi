@@ -82,4 +82,16 @@ class Pesanan extends Model
     {
         return $this->id_member === null || (int) $this->id_member === $idPengguna;
     }
+
+    public function strukDapatDiaksesOleh(Pengguna $pengguna): bool
+    {
+        return $pengguna->peran === 'kasir'
+            || ($pengguna->peran === 'member' && (int) $this->id_member === (int) $pengguna->id_pengguna);
+    }
+
+    public function strukTersedia(): bool
+    {
+        return $this->pembayaran?->status_bayar === 'berhasil'
+            && in_array($this->status_pesanan, ['disajikan', 'selesai'], true);
+    }
 }

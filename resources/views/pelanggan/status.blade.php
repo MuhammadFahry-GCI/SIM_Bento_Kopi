@@ -33,6 +33,9 @@
         @endif
     </div>
     <div class="d-flex flex-wrap gap-2 mt-3">
+        @if($pesanan->strukTersedia() && auth()->check() && (auth()->user()->peran === 'kasir' || (auth()->user()->peran === 'member' && (int) $pesanan->id_member === (int) auth()->user()->id_pengguna)))
+            <a class="btn btn-success" href="{{ route('pesanan.struk', $pesanan->nomor_pesanan) }}">Lihat / cetak struk</a>
+        @endif
         <a class="btn btn-outline-success" href="{{ route('keluhan.form', $pesanan->nomor_pesanan) }}">Sampaikan keluhan</a>
         <a class="btn btn-outline-secondary" href="{{ route('pengetahuan.index') }}">Buka panduan pelanggan</a>
     </div>

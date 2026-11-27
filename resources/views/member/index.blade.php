@@ -159,6 +159,9 @@
                     ][$p->status_pesanan] ?? $p->status_pesanan }}.</div>
                 @endif
                 <a class="btn btn-sm btn-outline-secondary mt-3" href="{{ route('pelanggan.status', $p->nomor_pesanan) }}">Lihat rincian</a>
+                @if($p->strukTersedia())
+                    <a class="btn btn-sm btn-outline-success mt-3" href="{{ route('pesanan.struk', $p->nomor_pesanan) }}">Lihat / cetak struk</a>
+                @endif
             </div></article>
         @empty
             <div class="card"><div class="card-body text-muted">Riwayat pesanan selesai atau dibatalkan akan tampil di sini.</div></div>

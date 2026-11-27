@@ -55,6 +55,26 @@
     <p class="text-muted">Tidak ada.</p>
 @endforelse
 
+<section class="mt-4">
+    <h5 class="mb-3">Pesanan selesai</h5>
+    <div class="d-grid gap-2">
+        @forelse($selesai as $p)
+            <article class="card"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <strong>{{ $p->nomor_pesanan }}</strong> · Meja {{ $p->meja->nomor_meja }}
+                    <div class="small">{{ $p->nama_pemesan_tampilan ?: 'Tidak dicantumkan' }} · {{ $p->waktu_disajikan?->format('d/m/Y H:i') }}</div>
+                    <div class="small text-muted">Rp {{ number_format($p->total_harga, 0, ',', '.') }}</div>
+                </div>
+                @if($p->strukTersedia())
+                    <a class="btn btn-sm btn-outline-success" href="{{ route('pesanan.struk', $p->nomor_pesanan) }}">Lihat / cetak struk</a>
+                @endif
+            </div></article>
+        @empty
+            <div class="card"><div class="card-body text-muted">Pesanan yang sudah disajikan akan tampil di sini.</div></div>
+        @endforelse
+    </div>
+</section>
+
     <section class="mt-5">
         <div class="page-heading">
             <div>
@@ -117,6 +137,9 @@
                                     'selesai' => 'selesai',
                                 ][$p->status_pesanan] ?? $p->status_pesanan }}.
                             </p>
+                        @endif
+                        @if ($p->strukTersedia())
+                            <a class="btn btn-sm btn-outline-success mt-3" href="{{ route('pesanan.struk', $p->nomor_pesanan) }}">Lihat / cetak struk</a>
                         @endif
                         @if ($p->pembayaran?->status_bayar === 'gagal')
                             <p class="small text-muted mb-0 mt-2">Pembayaran yang belum dikonfirmasi saat sesi meja ditutup

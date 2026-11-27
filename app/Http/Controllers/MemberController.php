@@ -22,7 +22,7 @@ class MemberController extends Controller
         $waktuSelesai = $waktuMulai->copy()->addHours($durasiJam);
         $kategori = KategoriMenu::with(['menu' => fn ($q) => $q->where('tersedia', 1)->orderBy('nama_menu')])->get();
         $meja = DenahReservasiService::untukJadwal($waktuMulai, $waktuSelesai);
-        $pesananMember = Pesanan::with(['meja', 'detail.menu', 'pembayaran', 'member'])
+        $pesananMember = Pesanan::with(['meja', 'reservasi', 'detail.menu', 'pembayaran', 'member'])
             ->where('id_member', auth()->user()->id_pengguna);
         $aktif = (clone $pesananMember)
             ->whereIn('status_pesanan', ['menunggu_bayar', 'antre', 'diproses', 'siap'])

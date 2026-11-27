@@ -23,6 +23,34 @@
         a { color: var(--bento-green-bright); }
         .app-navbar { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--bento-border); background: rgba(17,22,19,.94); backdrop-filter: blur(18px); }
         .app-navbar-inner { display: flex; min-height: 76px; flex-wrap: wrap; align-items: center; gap: 1rem; padding-top: .6rem; padding-bottom: .6rem; }
+        .app-shell { min-height: 100vh; }
+        .app-sidebar { position: fixed; z-index: 40; inset: 0 auto 0 0; display: flex; width: 276px; flex-direction: column; padding: 1.15rem; border-right: 1px solid var(--bento-border); background: #151b17; transition: width .2s ease, transform .2s ease; }
+        .app-sidebar .brand-lockup { padding: .3rem .2rem 1.15rem; }
+        .app-sidebar-nav { display: grid; gap: .3rem; overflow-y: auto; padding: .5rem 0; }
+        .sidebar-section-title { margin: 1rem .7rem .35rem; color: #78867c; font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        .sidebar-link { display: flex; min-height: 44px; align-items: center; gap: .8rem; padding: .65rem .75rem; border: 1px solid transparent; border-radius: 11px; color: var(--bento-muted); font-size: .88rem; text-decoration: none; transition: .18s ease; }
+        .sidebar-link:hover, .sidebar-link.active { border-color: var(--bento-border); color: #fff; background: var(--bento-raised); }
+        .sidebar-link.active { border-color: rgba(67,197,139,.28); color: var(--bento-green-bright); }
+        .sidebar-icon { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: 9px; color: inherit; background: rgba(255,255,255,.055); font-size: .68rem; font-weight: 800; }
+        .sidebar-label { overflow: hidden; white-space: nowrap; }
+        .sidebar-footer { display: grid; gap: .85rem; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--bento-border); }
+        .app-sidebar .app-user { display: grid; gap: .75rem; margin: 0; }
+        .app-sidebar .user-chip { min-width: 0; }
+        .app-sidebar .user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .app-content { min-width: 0; min-height: 100vh; margin-left: 276px; transition: margin-left .2s ease; }
+        .app-topbar { min-height: 64px; flex-wrap: nowrap; padding: .65rem 1.25rem; }
+        .app-topbar-title { overflow: hidden; font-size: .9rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+        .sidebar-toggle { display: inline-grid; width: 42px; height: 42px; flex: 0 0 42px; place-content: center; gap: 4px; padding: 0; border: 1px solid var(--bento-border); border-radius: 11px; color: var(--bento-ink); background: var(--bento-surface); }
+        .sidebar-toggle span { display: block; width: 17px; height: 2px; border-radius: 2px; background: currentColor; }
+        .sidebar-backdrop { display: none; }
+        .sidebar-collapsed .app-sidebar { width: 84px; padding-right: .8rem; padding-left: .8rem; }
+        .sidebar-collapsed .app-content { margin-left: 84px; }
+        .sidebar-collapsed .app-sidebar .brand-copy, .sidebar-collapsed .sidebar-section-title, .sidebar-collapsed .sidebar-label, .sidebar-collapsed .app-sidebar .user-name, .sidebar-collapsed .app-sidebar .sidebar-logout-label { display: none; }
+        .sidebar-collapsed .app-sidebar .brand-lockup { justify-content: center; }
+        .sidebar-collapsed .app-sidebar .sidebar-link { justify-content: center; padding-right: .35rem; padding-left: .35rem; }
+        .sidebar-collapsed .app-sidebar .user-chip { justify-content: center; }
+        .sidebar-collapsed .app-sidebar .sidebar-logout { display: grid; place-items: center; }
+        .sidebar-collapsed .app-sidebar .sidebar-logout::after { content: "Keluar"; }
         .brand-lockup { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .75rem; color: var(--bento-ink); text-decoration: none; }
         .brand-lockup img { width: 52px; height: 52px; border-radius: 14px; object-fit: contain; background: #fff; }
         .brand-copy { display: grid; line-height: 1.15; }
@@ -119,6 +147,7 @@
             .app-nav a { flex: 0 0 auto; }
             .app-user { margin-left: auto; }
             .user-chip span:last-child { display: none; }
+            .app-sidebar .user-chip span:last-child { display: block; }
             .app-main { padding-top: 1.25rem; }
             .auth-shell { grid-template-columns: 1fr; margin: 1rem auto; }
             .auth-intro { min-height: 220px; padding: 32px; }
@@ -128,6 +157,20 @@
             .auth-panel { padding: 32px; }
             .table { min-width: 560px; }
             .manager-inline-form { flex-basis: 100%; }
+        }
+        @media (max-width: 991.98px) {
+            .app-content, .sidebar-collapsed .app-content { margin-left: 0; }
+            .app-sidebar { width: min(84vw, 300px); transform: translateX(-105%); }
+            .app-sidebar.is-open { transform: translateX(0); }
+            .sidebar-collapsed .app-sidebar { width: min(84vw, 300px); padding: 1.15rem; }
+            .sidebar-collapsed .app-sidebar .brand-copy, .sidebar-collapsed .app-sidebar .sidebar-section-title, .sidebar-collapsed .app-sidebar .sidebar-label, .sidebar-collapsed .app-sidebar .user-name, .sidebar-collapsed .app-sidebar .sidebar-logout-label { display: initial; }
+            .sidebar-collapsed .app-sidebar .brand-lockup { justify-content: flex-start; }
+            .sidebar-collapsed .app-sidebar .sidebar-link { justify-content: flex-start; padding: .65rem .75rem; }
+            .sidebar-collapsed .app-sidebar .user-chip { justify-content: flex-start; }
+            .sidebar-collapsed .app-sidebar .sidebar-logout { display: inline-flex; }
+            .sidebar-collapsed .app-sidebar .sidebar-logout::after { content: none; }
+            .sidebar-open .sidebar-backdrop { position: fixed; z-index: 30; inset: 0; display: block; border: 0; background: rgba(0,0,0,.62); }
+            .app-topbar { padding-right: .85rem; padding-left: .85rem; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -152,48 +195,101 @@
         }
     </style>
 </head>
-<body>
-<header class="app-navbar">
-    <div class="container app-navbar-inner">
-        <a class="brand-lockup" href="{{ route('reservasi.index') }}" aria-label="Bento Kopi - beranda">
-            <img src="{{ asset('images.jpg') }}" alt="">
-            <span class="brand-copy"><strong>BENTO KOPI</strong><span>SIM • PEKANBARU</span></span>
-        </a>
-        @auth
-            @php $peran = auth()->user()->peran; @endphp
-            <nav class="app-nav" aria-label="Navigasi utama">
-                <a class="{{ request()->routeIs('pengetahuan.index') ? 'active' : '' }}" href="{{ route('pengetahuan.index') }}">Panduan</a>
+<body class="@yield('body_class')">
+@auth
+    @php $peran = auth()->user()->peran; @endphp
+    <div class="app-shell" id="app-shell">
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Sidebar navigasi">
+            <a class="brand-lockup" href="{{ route('beranda') }}" aria-label="Bento Kopi - beranda">
+                <img src="{{ asset('images.jpg') }}" alt="">
+                <span class="brand-copy"><strong>BENTO KOPI</strong><span>SIM • PEKANBARU</span></span>
+            </a>
+            <nav class="app-sidebar-nav" aria-label="Navigasi utama">
+                <div class="sidebar-section-title">Menu utama</div>
+                <a class="sidebar-link {{ request()->routeIs('pengetahuan.index') ? 'active' : '' }}" href="{{ route('pengetahuan.index') }}" title="Panduan">
+                    <span class="sidebar-icon" aria-hidden="true">?</span><span class="sidebar-label">Panduan</span>
+                </a>
                 @if($peran === 'kasir')
-                    <a class="{{ request()->routeIs('kasir.index') ? 'active' : '' }}" href="{{ route('kasir.index') }}">Ringkasan kasir</a>
-                    <a class="{{ request()->routeIs('kasir.baru') ? 'active' : '' }}" href="{{ route('kasir.baru') }}">Pesanan tunai</a>
+                    <a class="sidebar-link {{ request()->routeIs('kasir.index') ? 'active' : '' }}" href="{{ route('kasir.index') }}" title="Ringkasan kasir">
+                        <span class="sidebar-icon" aria-hidden="true">K</span><span class="sidebar-label">Ringkasan kasir</span>
+                    </a>
+                    <a class="sidebar-link {{ request()->routeIs('kasir.baru') ? 'active' : '' }}" href="{{ route('kasir.baru') }}" title="Pesanan baru">
+                        <span class="sidebar-icon" aria-hidden="true">+</span><span class="sidebar-label">Pesanan baru</span>
+                    </a>
                 @elseif($peran === 'dapur')
-                    <a class="{{ request()->routeIs('dapur.index') ? 'active' : '' }}" href="{{ route('dapur.index') }}">Antrean dapur</a>
+                    <a class="sidebar-link {{ request()->routeIs('dapur.index') ? 'active' : '' }}" href="{{ route('dapur.index') }}" title="Antrean dapur">
+                        <span class="sidebar-icon" aria-hidden="true">D</span><span class="sidebar-label">Antrean dapur</span>
+                    </a>
                 @elseif($peran === 'member')
-                    <a class="{{ request()->routeIs('member.index') ? 'active' : '' }}" href="{{ route('member.index') }}">Beranda member</a>
+                    <a class="sidebar-link {{ request()->routeIs('member.index') ? 'active' : '' }}" href="{{ route('member.index') }}" title="Beranda member">
+                        <span class="sidebar-icon" aria-hidden="true">M</span><span class="sidebar-label">Beranda member</span>
+                    </a>
                 @elseif($peran === 'pelayan')
-                    <a class="{{ request()->routeIs('pelayan.index') ? 'active' : '' }}" href="{{ route('pelayan.index') }}">Penyajian</a>
+                    <a class="sidebar-link {{ request()->routeIs('pelayan.index') ? 'active' : '' }}" href="{{ route('pelayan.index') }}" title="Penyajian">
+                        <span class="sidebar-icon" aria-hidden="true">P</span><span class="sidebar-label">Penyajian</span>
+                    </a>
                 @elseif(in_array($peran, ['manajer', 'group']))
-                    <a class="{{ request()->routeIs('laporan') ? 'active' : '' }}" href="{{ route('laporan') }}">Laporan</a>
+                    <a class="sidebar-link {{ request()->routeIs('laporan') ? 'active' : '' }}" href="{{ route('laporan') }}" title="Laporan">
+                        <span class="sidebar-icon" aria-hidden="true">L</span><span class="sidebar-label">Laporan</span>
+                    </a>
                     @if($peran === 'manajer')
-                        <a class="{{ request()->routeIs('akun.*') ? 'active' : '' }}" href="{{ route('akun.index') }}">Akun</a>
-                        <a class="{{ request()->routeIs('menu.*') ? 'active' : '' }}" href="{{ route('menu.index') }}">Menu</a>
-                        <a class="{{ request()->routeIs('meja.*') ? 'active' : '' }}" href="{{ route('meja.index') }}">Meja</a>
-                        <a class="{{ request()->routeIs('keluhan.manage', 'keluhan.update') ? 'active' : '' }}" href="{{ route('keluhan.manage') }}">Keluhan</a>
-                        <a class="{{ request()->routeIs('pengetahuan.manage', 'pengetahuan.edit') ? 'active' : '' }}" href="{{ route('pengetahuan.manage') }}">Basis pengetahuan</a>
-                        <a class="{{ request()->routeIs('log') ? 'active' : '' }}" href="{{ route('log') }}">Aktivitas</a>
+                        <div class="sidebar-section-title">Pengelolaan</div>
+                        <a class="sidebar-link {{ request()->routeIs('akun.*') ? 'active' : '' }}" href="{{ route('akun.index') }}" title="Akun">
+                            <span class="sidebar-icon" aria-hidden="true">A</span><span class="sidebar-label">Akun</span>
+                        </a>
+                        <a class="sidebar-link {{ request()->routeIs('menu.*') ? 'active' : '' }}" href="{{ route('menu.index') }}" title="Menu">
+                            <span class="sidebar-icon" aria-hidden="true">M</span><span class="sidebar-label">Menu</span>
+                        </a>
+                        <a class="sidebar-link {{ request()->routeIs('meja.*') ? 'active' : '' }}" href="{{ route('meja.index') }}" title="Meja">
+                            <span class="sidebar-icon" aria-hidden="true">T</span><span class="sidebar-label">Meja</span>
+                        </a>
+                        <a class="sidebar-link {{ request()->routeIs('keluhan.manage', 'keluhan.update') ? 'active' : '' }}" href="{{ route('keluhan.manage') }}" title="Keluhan">
+                            <span class="sidebar-icon" aria-hidden="true">!</span><span class="sidebar-label">Keluhan</span>
+                        </a>
+                        <a class="sidebar-link {{ request()->routeIs('pengetahuan.manage', 'pengetahuan.edit') ? 'active' : '' }}" href="{{ route('pengetahuan.manage') }}" title="Basis pengetahuan">
+                            <span class="sidebar-icon" aria-hidden="true">B</span><span class="sidebar-label">Basis pengetahuan</span>
+                        </a>
+                        <a class="sidebar-link {{ request()->routeIs('log') ? 'active' : '' }}" href="{{ route('log') }}" title="Aktivitas">
+                            <span class="sidebar-icon" aria-hidden="true">•</span><span class="sidebar-label">Aktivitas</span>
+                        </a>
                     @endif
                 @endif
             </nav>
-            <div class="app-user">
-                <div class="user-chip">
-                    <span class="user-dot" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->nama_lengkap, 0, 1)) }}</span>
-                    <span>{{ auth()->user()->nama_lengkap }} <span class="text-muted">· {{ ucfirst($peran) }}</span></span>
+            <div class="sidebar-footer">
+                <div class="app-user">
+                    <div class="user-chip">
+                        <span class="user-dot" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->nama_lengkap, 0, 1)) }}</span>
+                        <span class="user-name">{{ auth()->user()->nama_lengkap }} <span class="text-muted">· {{ ucfirst($peran) }}</span></span>
+                    </div>
+                    <form method="POST" action="{{ route('logout') }}">@csrf
+                        <button class="btn btn-sm btn-outline-danger w-100 sidebar-logout"><span class="sidebar-logout-label">Keluar</span></button>
+                    </form>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">@csrf
-                    <button class="btn btn-sm btn-outline-danger">Keluar</button>
-                </form>
             </div>
-        @else
+        </aside>
+        <button class="sidebar-backdrop" type="button" aria-label="Tutup menu" data-sidebar-close></button>
+        <div class="app-content">
+            <header class="app-navbar">
+                <div class="app-navbar-inner app-topbar">
+                    <button class="sidebar-toggle" type="button" aria-label="Buka atau tutup sidebar" aria-controls="app-sidebar" aria-expanded="true" data-sidebar-toggle>
+                        <span></span><span></span><span></span>
+                    </button>
+                    <span class="app-topbar-title">@yield('judul', 'SIM-Bento')</span>
+                    <span class="user-dot ms-auto" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->nama_lengkap, 0, 1)) }}</span>
+                </div>
+            </header>
+            <main class="container app-main">
+                @yield('isi')
+            </main>
+        </div>
+    </div>
+@else
+    <header class="app-navbar">
+        <div class="container app-navbar-inner">
+            <a class="brand-lockup" href="{{ route('reservasi.index') }}" aria-label="Bento Kopi - beranda">
+                <img src="{{ asset('images.jpg') }}" alt="">
+                <span class="brand-copy"><strong>BENTO KOPI</strong><span>SIM • PEKANBARU</span></span>
+            </a>
             @if(request()->routeIs('reservasi.index'))
                 <nav class="app-nav" aria-label="Navigasi utama">
                     <a href="#tentang">Tentang</a>
@@ -201,15 +297,13 @@
                     <a href="#booking">Reservasi</a>
                 </nav>
             @endif
-            <div class="app-user">
-                <a class="btn btn-dark px-4" href="{{ route('login') }}">Login</a>
-            </div>
-        @endauth
-    </div>
-</header>
-<main class="container app-main">
-    @yield('isi')
-</main>
+            <div class="app-user"><a class="btn btn-dark px-4" href="{{ route('login') }}">Login</a></div>
+        </div>
+    </header>
+    <main class="container app-main">
+        @yield('isi')
+    </main>
+@endauth
 @stack('scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
@@ -287,6 +381,40 @@
         toggle.setAttribute('aria-label', visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
         toggle.title = visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
         toggle.setAttribute('aria-pressed', String(visible));
+    });
+
+    const appShell = document.getElementById('app-shell');
+    const sidebar = document.getElementById('app-sidebar');
+    const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+    const mobileSidebar = window.matchMedia('(max-width: 991.98px)');
+    if (mobileSidebar.matches) sidebarToggle?.setAttribute('aria-expanded', 'false');
+    const setSidebarState = (open) => {
+        if (!appShell || !sidebar || !sidebarToggle) return;
+        if (mobileSidebar.matches) {
+            appShell.classList.toggle('sidebar-open', open);
+            sidebar.classList.toggle('is-open', open);
+        } else {
+            appShell.classList.toggle('sidebar-collapsed', !open);
+        }
+        sidebarToggle.setAttribute('aria-expanded', String(open));
+    };
+    sidebarToggle?.addEventListener('click', () => {
+        const open = mobileSidebar.matches
+            ? !appShell.classList.contains('sidebar-open')
+            : appShell.classList.contains('sidebar-collapsed');
+        setSidebarState(open);
+    });
+    document.querySelector('[data-sidebar-close]')?.addEventListener('click', () => setSidebarState(false));
+    sidebar?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+        if (mobileSidebar.matches) setSidebarState(false);
+    }));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && appShell?.classList.contains('sidebar-open')) setSidebarState(false);
+    });
+    mobileSidebar.addEventListener('change', () => {
+        appShell?.classList.remove('sidebar-open', 'sidebar-collapsed');
+        sidebar?.classList.remove('is-open');
+        sidebarToggle?.setAttribute('aria-expanded', String(!mobileSidebar.matches));
     });
 
     const formatBookingTime = (seconds) => {

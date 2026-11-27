@@ -14,6 +14,7 @@ use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PelayanController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ReservasiController;
+use App\Http\Controllers\StrukController;
 use App\Http\Middleware\CekPeran;
 use App\Http\Controllers\MidtransController;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 
 Route::middleware('auth')->group(function () {
     Route::get('/beranda', [AuthController::class, 'beranda'])->name('beranda');
+    Route::get('/pesanan/{nomor}/struk', [StrukController::class, 'show'])
+        ->middleware(CekPeran::class . ':kasir,member')->name('pesanan.struk');
 
     Route::middleware(CekPeran::class . ':kasir,member')->group(function () {
         Route::get('/reservasi/meja/{id}', [ReservasiController::class, 'form'])->name('reservasi.form');
