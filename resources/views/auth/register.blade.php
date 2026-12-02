@@ -16,7 +16,7 @@
                 <p>Isi data berikut untuk mendaftar.</p>
             </div>
         </div>
-        <form method="POST" action="{{ route('register') }}" class="auth-form">@csrf
+        <form id="register-form" method="POST" action="{{ route('register') }}" class="auth-form">@csrf
             <div class="mb-3">
                 <label for="nama_lengkap" class="form-label">Nama lengkap</label>
                 <input id="nama_lengkap" name="nama_lengkap" value="{{ old('nama_lengkap') }}" class="form-control" autocomplete="name" maxlength="100" required>
@@ -52,3 +52,27 @@
     </section>
 </div>
 @endsection
+@push('scripts')
+<script>
+    const registerForm = document.getElementById('register-form');
+    const passwordInput = document.getElementById('password');
+    const passwordConfirmationInput = document.getElementById('password_confirmation');
+
+    const validatePasswordConfirmation = () => {
+        const matches = passwordInput.value === passwordConfirmationInput.value;
+        passwordConfirmationInput.setCustomValidity(
+            passwordConfirmationInput.value && !matches ? 'Ulangi kata sandi harus sama dengan kata sandi.' : ''
+        );
+        return matches;
+    };
+
+    passwordInput.addEventListener('input', validatePasswordConfirmation);
+    passwordConfirmationInput.addEventListener('input', validatePasswordConfirmation);
+    registerForm.addEventListener('submit', (event) => {
+        if (!validatePasswordConfirmation()) {
+            event.preventDefault();
+            passwordConfirmationInput.reportValidity();
+        }
+    });
+</script>
+@endpush

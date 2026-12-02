@@ -22,13 +22,15 @@ class DatabaseSeeder extends Seeder
             ['Member Contoh', 'member1', 'member'],
             
         ] as [$nama, $user, $peran]) {
-            Pengguna::create([
-                'nama_lengkap' => $nama,
-                'username' => $user,
-                'password_hash' => Hash::make('password123'),
-                'peran' => $peran,
-                'aktif' => true,
-            ]);
+            Pengguna::updateOrCreate(
+                ['username' => $user],
+                [
+                    'nama_lengkap' => $nama,
+                    'password_hash' => Hash::make('password123'),
+                    'peran' => $peran,
+                    'aktif' => true,
+                ]
+            );
         }
 
         $kategori = [];

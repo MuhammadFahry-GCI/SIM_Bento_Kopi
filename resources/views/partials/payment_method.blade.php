@@ -12,7 +12,7 @@
             <input class="form-check-input" type="radio" name="metode" id="metode_qris" value="qris" @checked(old('metode', 'tunai') === 'qris') required>
             <span class="payment-option-copy">
                 <strong>Cashless · QRIS</strong>
-                <small>{{ $isKasir ? 'Pilih status lunas hanya setelah pembayaran QRIS diverifikasi.' : 'Scan QR di halaman pembayaran, lalu kasir mengonfirmasi uang masuk.' }}</small>
+                <small>{{ $isKasir ? 'Pilih status lunas hanya setelah pembayaran QRIS diverifikasi.' : 'Bayar di halaman pembayaran. Status diperbarui otomatis setelah pembayaran berhasil.' }}</small>
             </span>
         </label>
     </div>

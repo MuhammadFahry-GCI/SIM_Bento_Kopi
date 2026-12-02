@@ -59,7 +59,8 @@
             </fieldset>
         @endif
         <p class="small text-muted">Booking hanya berhasil jika total menu yang dipilih minimal Rp50.000 dan meja tersedia di waktu tersebut.</p>
-        <button class="btn btn-dark w-100">Booking meja dan lanjutkan pembayaran</button>
+        <div id="booking-minimum-message" class="form-text mb-2">Pilih menu minimal Rp50.000 untuk melanjutkan.</div>
+        <button id="booking-submit" class="btn btn-dark w-100" disabled>Booking meja dan lanjutkan pembayaran</button>
     </div></div>
 </form>
 @push('scripts')
@@ -83,6 +84,14 @@
     const updateBookingTotal = () => {
         const total = [...bookingQuantities].reduce((sum, input) => sum + (Number(input.value) || 0) * Number(input.dataset.menuPrice), 0);
         bookingTotal.textContent = formatRupiah(total);
+        const canSubmit = total >= 50000;
+        const submitButton = document.getElementById('booking-submit');
+        const minimumMessage = document.getElementById('booking-minimum-message');
+        submitButton.disabled = !canSubmit;
+        minimumMessage.textContent = canSubmit
+            ? 'Pre-order sudah memenuhi minimum Rp50.000.'
+            : 'Pilih menu minimal Rp50.000 untuk melanjutkan.';
+        minimumMessage.classList.toggle('text-success', canSubmit);
     };
     bookingQuantities.forEach((input) => input.addEventListener('input', updateBookingTotal));
     updateBookingTotal();

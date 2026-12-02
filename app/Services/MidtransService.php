@@ -7,20 +7,15 @@ use App\Models\Pesanan;
 use App\Models\ReservasiMeja;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Midtrans\Config;
-use Midtrans\Snap;
-use Midtrans\Transaction;
 use App\Models\Pembayaran;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Http;
 
 class MidtransService
 {
     public static function init(): void
     {
-        Config::$serverKey    = config('services.midtrans.server_key');
-        Config::$isProduction = (bool) config('services.midtrans.is_production');
-        Config::$isSanitized  = true;
-        Config::$is3ds        = true;
+        // Pembayaran memakai HTTP Midtrans sehingga tidak bergantung pada SDK PHP.
     }
 
     public static function buatSnapToken(Pesanan $pesanan): string
@@ -48,7 +43,17 @@ class MidtransService
             'expiry' => ['unit' => 'minutes', 'duration' => 30],
         ];
 
-        $token = Snap::getSnapToken($params);
+        $serverKey = config('services.midtrans.server_key');
+        $response = Http::withBasicAuth((string) $serverKey, '')
+            ->acceptJson()
+            ->timeout(15)
+            ->post((string) config('services.midtrans.snap_url'), $params);
+
+        if (!$response->successful() || !filled($response->json('token'))) {
+            throw new \RuntimeException('Gagal membuat pembayaran Midtrans. Silakan coba lagi.');
+        }
+
+        $token = (string) $response->json('token');
 
         // Simpan token dan order_id Midtrans-nya
         $pesanan->pembayaran->update([
@@ -67,10 +72,28 @@ class MidtransService
 
         self::init();
         try {
-            $s = (object) Transaction::status($orderId);
-            self::terapkan($orderId, $s->transaction_status, $s->fraud_status ?? null, $s->gross_amount ?? null);
+            $serverKey = config('services.midtrans.server_key');
+            $response = Http::withBasicAuth((string) $serverKey, '')
+                ->acceptJson()
+                ->timeout(15)
+                ->get(rtrim((string) config('services.midtrans.status_url'), '/') . '/' . rawurlencode($orderId) . '/status');
 
-            return $s->transaction_status;
+            if ($response->status() === 404) {
+                return 'not_found';
+            }
+            if (!$response->successful()) {
+                return null;
+            }
+
+            $status = $response->json();
+            self::terapkan(
+                $orderId,
+                (string) ($status['transaction_status'] ?? ''),
+                $status['fraud_status'] ?? null,
+                $status['gross_amount'] ?? null
+            );
+
+            return $status['transaction_status'] ?? null;
         } catch (\Throwable $e) {
             if ((int) $e->getCode() === 404) {
                 return 'not_found';

@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class AccountController extends Controller
 {
@@ -18,19 +20,30 @@ class AccountController extends Controller
 
     public function register(Request $request)
     {
+        $request->merge([
+            'nama_lengkap' => trim((string) $request->input('nama_lengkap')),
+            'username' => strtolower(trim((string) $request->input('username'))),
+        ]);
+
         $data = $request->validate([
             'nama_lengkap' => 'required|string|max:100',
             'username' => 'required|string|max:50|alpha_dash|unique:pengguna,username',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $pengguna = Pengguna::create([
-            'nama_lengkap' => $data['nama_lengkap'],
-            'username' => $data['username'],
-            'password_hash' => Hash::make($data['password']),
-            'peran' => 'member',
-            'aktif' => true,
-        ]);
+        try {
+            $pengguna = Pengguna::create([
+                'nama_lengkap' => $data['nama_lengkap'],
+                'username' => $data['username'],
+                'password_hash' => Hash::make($data['password']),
+                'peran' => 'member',
+                'aktif' => true,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'username' => 'Username sudah digunakan. Silakan pilih username lain.',
+            ]);
+        }
 
         Auth::login($pengguna);
         $request->session()->regenerate();

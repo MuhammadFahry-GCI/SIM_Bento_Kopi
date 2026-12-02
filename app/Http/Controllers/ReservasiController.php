@@ -7,6 +7,7 @@ use App\Models\LogAktivitas;
 use App\Models\Meja;
 use App\Models\Pesanan;
 use App\Models\ReservasiMeja;
+use App\Models\Menu;
 use App\Services\DenahReservasiService;
 use App\Services\PesananService;
 use Carbon\Carbon;
@@ -64,6 +65,30 @@ class ReservasiController extends Controller
                 ? 'required|in:menunggu,berhasil'
                 : 'prohibited',
         ]);
+        $data['nama_pemesan'] = trim($data['nama_pemesan']);
+        $items = collect($data['items'])->filter(fn ($quantity) => (int) $quantity > 0);
+        if ($items->isEmpty()) {
+            throw ValidationException::withMessages([
+                'items' => 'Pilih minimal satu menu.',
+            ]);
+        }
+        $menuPrices = Menu::query()
+            ->whereIn('id_menu', $items->keys())
+            ->where('tersedia', 1)
+            ->pluck('harga', 'id_menu');
+        if ($menuPrices->count() !== $items->count()) {
+            throw ValidationException::withMessages([
+                'items' => 'Ada menu yang tidak tersedia. Pilih menu lain.',
+            ]);
+        }
+        $totalPreOrder = $items
+            ->map(fn ($quantity, $idMenu) => (int) $quantity * (int) $menuPrices->get((int) $idMenu))
+            ->sum();
+        if ($totalPreOrder < 50000) {
+            throw ValidationException::withMessages([
+                'items' => 'Total pre-order untuk booking minimal Rp50.000.',
+            ]);
+        }
         $data['durasi_jam'] = 2; // Mengunci durasi 2 jam per sesi
         $waktuMulai = Carbon::parse($data['waktu_mulai']);
 
